@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Barbecue: RSVP</title>
+<meta name="description" content="RSVP for the Christmas barbecue and pick what you're bringing.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbf5ea;
+    --card: #ffffff;
+    --ink: #221b16;
+    --muted: #6f645b;
+    --line: #e6dccb;
+    --ember: #c8410b;
+    --ember-dark: #a23307;
+    --pine: #1d5a3f;
+    --pine-soft: #e6f0ea;
+    --warn-bg: #fff1e6;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 18px 56px; }
+
+  /* Invitation */
+  header {
+    background: var(--pine);
+    color: #fdf8ee;
+    padding: 40px 18px 34px;
+    text-align: center;
+    border-bottom: 6px solid var(--ember);
+  }
+  header .eyebrow {
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+    opacity: .85; margin: 0 0 8px;
+  }
+  header h1 {
+    font: 800 clamp(34px, 9vw, 48px)/1.05 Fraunces, Georgia, serif;
+    margin: 0 0 18px;
+  }
+  .details {
+    list-style: none; padding: 0; margin: 0 auto; max-width: 420px;
+    display: grid; gap: 6px; font-size: 17px;
+  }
+  .details strong { font-weight: 600; }
+  .lead { margin: 22px 0 6px; font-size: 16px; }
+  .lead p { margin: 0 0 10px; }
+
+  /* Form */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-top: 16px;
+  }
+  h2 { font: 600 22px/1.2 Fraunces, Georgia, serif; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  label.field, fieldset { display: block; margin: 0 0 18px; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend, .label { font-weight: 600; margin-bottom: 6px; padding: 0; display: block; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: inherit;
+    padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input[type=text]:focus, textarea:focus { outline: 3px solid var(--pine-soft); border-color: var(--pine); }
+
+  .choices { display: grid; gap: 8px; }
+  .choices.row { grid-template-columns: repeat(3, 1fr); }
+  .choices.two { grid-template-columns: repeat(2, 1fr); }
+  .choice { position: relative; display: block; }
+  .choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .choice span.box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 48px; padding: 10px 14px;
+    border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  .choices.row .box, .choices.two .box { justify-content: center; font-weight: 500; }
+  .choice input:checked + .box { border-color: var(--pine); background: var(--pine-soft); font-weight: 600; }
+  .choice input:focus-visible + .box { outline: 3px solid var(--pine-soft); }
+  .choice input[type=checkbox]:checked + .box .name::before { content: "\2713\00a0"; color: var(--pine); }
+  .left { font-size: 13px; color: var(--muted); text-align: right; }
+  .choice input:checked + .box .left { color: var(--pine); }
+
+  .group-title {
+    font-size: 13px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ember-dark); font-weight: 600; margin: 16px 0 8px;
+  }
+  .group-title:first-child { margin-top: 4px; }
+
+  .notice {
+    border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; font-size: 15px;
+    background: var(--warn-bg); border: 1px solid #f3c9a8;
+  }
+  .notice.demo { background: #fff8d9; border-color: #ead48a; }
+  .status { color: var(--muted); padding: 8px 0; }
+
+  button.primary {
+    width: 100%; min-height: 52px; font: 600 17px Inter, system-ui, sans-serif;
+    color: #fff; background: var(--ember); border: 0; border-radius: 12px; cursor: pointer;
+  }
+  button.primary:hover { background: var(--ember-dark); }
+  button.primary:disabled { opacity: .6; cursor: progress; }
+  button.link {
+    background: none; border: 0; padding: 0; font: inherit; color: var(--pine);
+    text-decoration: underline; cursor: pointer;
+  }
+  .done { text-align: center; padding: 30px 18px; }
+  .done h2 { font-size: 28px; margin-bottom: 10px; }
+  .done p { margin: 0 0 12px; }
+  [hidden] { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">You're invited</p>
+  <h1>Christmas Barbecue</h1>
+  <ul class="details">
+    <li><strong id="ev-date"></strong></li>
+    <li id="ev-time"></li>
+    <li id="ev-place"></li>
+  </ul>
+</header>
+
+<main class="wrap">
+  <div class="lead">
+    <p>We'd love to celebrate with you! We've got the chicken, water, a few fizzy drinks and a seat waiting for you. If you can, bring along <strong>a little something to share</strong>, so there's plenty for everyone to enjoy together.</p>
+    <p id="ev-reply"></p>
+  </div>
+
+  <div id="demo-note" class="notice demo" hidden>
+    <strong>Preview mode.</strong> This page isn't connected to the Google Sheet yet, so answers are not saved.
+  </div>
+
+  <form id="rsvp" class="card" novalidate>
+    <label class="field">
+      <span class="label">Your name</span>
+      <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
+    </label>
+
+    <fieldset>
+      <legend>Are you coming?</legend>
+      <div class="choices row">
+        <label class="choice"><input type="radio" name="coming" value="Yes" required><span class="box">Yes</span></label>
+        <label class="choice"><input type="radio" name="coming" value="Maybe"><span class="box">Maybe</span></label>
+        <label class="choice"><input type="radio" name="coming" value="No"><span class="box">No</span></label>
+      </div>
+    </fieldset>
+
+    <div id="attending" hidden>
+      <fieldset>
+        <legend>Who's coming?</legend>
+        <div class="choices two">
+          <label class="choice"><input type="radio" name="guests" value="1" checked><span class="box">Just me</span></label>
+          <label class="choice"><input type="radio" name="guests" value="2"><span class="box">Me plus one</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What will you bring?</legend>
+        <p class="hint">Choose as many as you'd like. Each item shows how many people are already bringing it, to help us end up with a good mix. Meat is best brought marinated and ready for the grill, or already cooked.</p>
+        <div id="items-status" class="status" role="status">Loading the list…</div>
+        <div id="items" class="choices"></div>
+      </fieldset>
+
+      <label class="field" id="other-field" hidden>
+        <span class="label">What are you bringing?</span>
+        <input type="text" id="other" name="other" maxlength="120">
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="label">Anything we should know? <span class="left">(optional)</span></span>
+      <textarea id="note" name="note" maxlength="300"></textarea>
+    </label>
+
+    <div id="error" class="notice" role="alert" hidden></div>
+    <button type="submit" class="primary" id="send">Send my answer</button>
+  </form>
+
+  <section id="done" class="card done" hidden aria-live="polite">
+    <h2 id="done-title"></h2>
+    <p id="done-text"></p>
+    <p><button type="button" class="link" id="change">Change my answer</button></p>
+  </section>
+
+  <footer>To change your answer later, send the form again with the same name.</footer>
+</main>
+
+<script>
+/* ------------------------------------------------------------------
+   SETTINGS: the only part you need to edit.
+   ------------------------------------------------------------------ */
+const API_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";   // ends in /exec
+
+const EVENT = {
+  date:  "Monday 28 December 2026",
+  time:  "4:00 pm",
+  place: "Hydraform Estate, Spintex",
+  reply: "Please reply by Saturday 26 December."
+};
+/* ------------------------------------------------------------------ */
+
+const OTHER = "Something else";
+const DEMO = !/^https:\/\/script\.google\.com\//.test(API_URL);
+const DEMO_ITEMS = [
+  { category: "Meat", item: "Beef kebabs", count: 5 },
+  { category: "Meat", item: "Goat kebabs", count: 1 },
+  { category: "Meat", item: "Sausages", count: 2 },
+  { category: "Meat", item: "Grilled fish", count: 0 },
+  { category: "Drinks", item: "Juice", count: 3 },
+  { category: "Drinks", item: "Malt", count: 1 },
+  { category: "Drinks", item: "Sobolo", count: 0 },
+  { category: "Snacks", item: "Plantain chips", count: 2 },
+  { category: "Snacks", item: "Chin chin", count: 0 },
+  { category: "Food", item: "Jollof rice", count: 1 },
+  { category: "Food", item: "Waakye", count: 0 },
+  { category: "Supplies", item: "Ice", count: 0 }
+];
+
+const $ = (id) => document.getElementById(id);
+const form = $("rsvp");
+let items = [];
+let itemsLoaded = false;
+
+$("ev-date").textContent = EVENT.date;
+$("ev-time").textContent = EVENT.time;
+$("ev-place").textContent = EVENT.place;
+$("ev-reply").textContent = EVENT.reply;
+if (DEMO) $("demo-note").hidden = false;
+
+/* ---------- talking to the Google Sheet ---------- */
+
+async function call(options) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    // A plain-text body keeps this a "simple" request, which Google's script URLs accept.
+    const res = await fetch(API_URL, Object.assign({ signal: ctrl.signal, redirect: "follow" }, options));
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function loadItems() {
+  const status = $("items-status");
+  status.hidden = false;
+  status.textContent = "Loading the list…";
+  try {
+    const data = DEMO ? { ok: true, items: DEMO_ITEMS } : await call({ method: "GET" });
+    if (!data || !data.ok || !Array.isArray(data.items)) throw new Error("bad answer");
+    items = data.items;
+    itemsLoaded = true;
+    status.hidden = true;
+    renderItems();
+  } catch (err) {
+    itemsLoaded = false;
+    status.textContent = "Couldn't load the list. ";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "link";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", loadItems);
+    status.appendChild(retry);
+  }
+}
+
+/* ---------- drawing the item list ---------- */
+
+function renderItems() {
+  const box = $("items");
+  const picked = selectedItems();
+  box.textContent = "";
+
+  const groups = [];
+  items.forEach((it) => {
+    let g = groups.find((x) => x.name === it.category);
+    if (!g) groups.push((g = { name: it.category, list: [] }));
+    g.list.push(it);
+  });
+
+  groups.forEach((g) => {
+    const title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = g.name;
+    box.appendChild(title);
+    g.list.forEach((it) => box.appendChild(choice(it.item, it.count, picked)));
+  });
+
+  const title = document.createElement("div");
+  title.className = "group-title";
+  title.textContent = "Your own idea";
+  box.appendChild(title);
+  box.appendChild(choice(OTHER, null, picked));
+  toggleOther();
+}
+
+function choice(name, count, picked) {
+  const label = document.createElement("label");
+  label.className = "choice";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.name = "item";
+  input.value = name;
+  input.checked = picked.indexOf(name) >= 0;
+  input.addEventListener("change", toggleOther);
+
+  const span = document.createElement("span");
+  span.className = "box";
+  const text = document.createElement("span");
+  text.className = "name";
+  text.textContent = name;
+  span.appendChild(text);
+  if (count !== null) {
+    const info = document.createElement("span");
+    info.className = "left";
+    const n = Number(count) || 0;
+    info.textContent = n === 0 ? "No one yet" : n === 1 ? "1 person bringing this" : n + " people bringing this";
+    span.appendChild(info);
+  }
+  label.appendChild(input);
+  label.appendChild(span);
+  return label;
+}
+
+function selectedItems() {
+  return Array.from(form.querySelectorAll('input[name="item"]:checked')).map((el) => el.value);
+}
+
+function toggleOther() {
+  $("other-field").hidden = selectedItems().indexOf(OTHER) < 0;
+}
+
+/* ---------- form behaviour ---------- */
+
+form.querySelectorAll('input[name="coming"]').forEach((el) =>
+  el.addEventListener("change", () => {
+    $("attending").hidden = form.elements.coming.value === "No";
+    if (!$("attending").hidden && !itemsLoaded) loadItems();
+  })
+);
+
+function showError(text) {
+  const el = $("error");
+  el.textContent = text;
+  el.hidden = !text;
+  if (text) el.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  showError("");
+
+  const name = $("name").value.trim();
+  const coming = form.elements.coming.value;
+  const picks = coming === "No" ? [] : selectedItems();
+  const hasOther = picks.indexOf(OTHER) >= 0;
+  const other = $("other").value.trim();
+
+  if (!name) return showError("Please add your name.");
+  if (!coming) return showError("Please say whether you're coming.");
+  if (coming === "Yes" && !picks.length) return showError("Let us know what you'd like to bring.");
+  if (hasOther && !other) return showError("Please say what you're bringing.");
+
+  const payload = {
+    name: name,
+    coming: coming,
+    guests: coming === "No" ? 0 : Number(form.elements.guests.value),
+    items: picks,
+    other: hasOther ? other : "",
+    note: $("note").value.trim()
+  };
+
+  const button = $("send");
+  button.disabled = true;
+  button.textContent = "Sending…";
+  try {
+    const data = DEMO ? { ok: true } : await call({ method: "POST", body: JSON.stringify(payload) });
+    if (data && Array.isArray(data.items)) { items = data.items; renderItems(); }
+
+    if (data && data.ok) return showDone(payload);
+    if (data && data.error === "unknown_item") {
+      return showError("One of your choices is no longer on the list. Could you check them and send again?");
+    }
+    if (data && data.error === "busy") return showError("Lots of people are answering right now. Please try again in a moment.");
+    showError("That didn't go through. Please check your answers and try again.");
+  } catch (err) {
+    showError("Couldn't reach the server. Check your connection and try again.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send my answer";
+  }
+});
+
+function showDone(p) {
+  const first = p.name.split(" ")[0];
+  let text;
+  if (p.coming === "No") {
+    text = "Sorry you can't make it. Thanks for letting us know.";
+  } else {
+    const list = p.items.map((it) => (it === OTHER ? p.other : it));
+    const bringing = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0] || "";
+    text = (p.coming === "Maybe" ? "We've pencilled you in" : "See you on " + EVENT.date + " at " + EVENT.time)
+      + (bringing ? ". You're down for: " + bringing + "." : ".");
+  }
+  $("done-title").textContent = "Thanks, " + first + "!";
+  $("done-text").textContent = text + (DEMO ? " (Preview mode: nothing was saved.)" : "");
+  form.hidden = true;
+  $("done").hidden = false;
+  $("done").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+
+$("change").addEventListener("click", () => {
+  $("done").hidden = true;
+  form.hidden = false;
+  loadItems();
+});
+
+loadItems();
+</script>
+</body>
+</html>
