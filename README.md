@@ -58,6 +58,8 @@ The date, time, venue and reply-by line are right below it if you need to change
 - **See who's coming:** the **Responses** tab has one row per guest. When someone picks
   several items they share one cell, separated by semicolons. Don't use a semicolon in an
   item's name.
+- **Presentations:** the **Presentation** column shows who offered to give a fun talk and
+  their topic, if they gave one.
 - **A guest changes their mind:** they send the form again with the same name.
   The new answer replaces the old one.
 - **Remove an answer:** delete its row in **Responses**.

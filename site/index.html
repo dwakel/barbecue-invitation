@@ -182,6 +182,19 @@
         <span class="label">What are you bringing?</span>
         <input type="text" id="other" name="other" maxlength="120">
       </label>
+
+      <fieldset>
+        <legend>Fancy doing a fun presentation?</legend>
+        <p class="hint">We're setting aside time for short, light-hearted talks on any social or controversial topic. Totally optional, and all in good fun.</p>
+        <div class="choices">
+          <label class="choice"><input type="checkbox" id="presenting" name="presenting"><span class="box"><span class="name">Yes, I'd love to present</span></span></label>
+        </div>
+      </fieldset>
+
+      <label class="field" id="topic-field" hidden>
+        <span class="label">Your topic <span class="left">(optional, you can decide later)</span></span>
+        <input type="text" id="topic" name="topic" maxlength="150">
+      </label>
     </div>
 
     <label class="field">
@@ -356,6 +369,10 @@ form.querySelectorAll('input[name="coming"]').forEach((el) =>
   })
 );
 
+$("presenting").addEventListener("change", () => {
+  $("topic-field").hidden = !$("presenting").checked;
+});
+
 function showError(text) {
   const el = $("error");
   el.textContent = text;
@@ -384,6 +401,8 @@ form.addEventListener("submit", async (event) => {
     guests: coming === "No" ? 0 : Number(form.elements.guests.value),
     items: picks,
     other: hasOther ? other : "",
+    presenting: coming !== "No" && $("presenting").checked,
+    topic: coming !== "No" && $("presenting").checked ? $("topic").value.trim() : "",
     note: $("note").value.trim()
   };
 
@@ -417,7 +436,8 @@ function showDone(p) {
     const list = p.items.map((it) => (it === OTHER ? p.other : it));
     const bringing = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0] || "";
     text = (p.coming === "Maybe" ? "We've pencilled you in" : "See you on " + EVENT.date + " at " + EVENT.time)
-      + (bringing ? ". You're down for: " + bringing + "." : ".");
+      + (bringing ? ". You're down for: " + bringing + "." : ".")
+      + (p.presenting ? " We've noted you for a presentation" + (p.topic ? " on “" + p.topic + "”." : ".") : "");
   }
   $("done-title").textContent = "Thanks, " + first + "!";
   $("done-text").textContent = text + (DEMO ? " (Preview mode: nothing was saved.)" : "");

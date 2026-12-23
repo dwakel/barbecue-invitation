@@ -9,7 +9,7 @@
  *
  * Sheets it uses (setup() creates both):
  *   Items      Category | Item                <- edit this any time
- *   Responses  Time | Name | Coming | Guests | Items | Something else | Note
+ *   Responses  Time | Name | Coming | Guests | Items | Something else | Note | Presentation
  *              (several items are saved in one cell, separated by "; ")
  */
 
@@ -65,8 +65,8 @@ function setup() {
   if (!responses) responses = ss.insertSheet(RESPONSES_SHEET);
   if (responses.getLastRow() === 0) {
     responses
-      .getRange(1, 1, 1, 7)
-      .setValues([['Time', 'Name', 'Coming', 'Guests', 'Items', 'Something else', 'Note']])
+      .getRange(1, 1, 1, 8)
+      .setValues([['Time', 'Name', 'Coming', 'Guests', 'Items', 'Something else', 'Note', 'Presentation']])
       .setFontWeight('bold');
     responses.setFrozenRows(1);
   }
@@ -101,11 +101,15 @@ function doPost(e) {
   });
   let other = clean_(data.other, 120);
   const note = clean_(data.note, 300);
+  // Blank unless the guest offered to present; then their topic, or a placeholder.
+  let presentation = '';
+  if (data.presenting === true) presentation = clean_(data.topic, 150) || 'Yes (topic to be decided)';
 
   if (coming === 'No') {
     guests = 0;
     items = [];
     other = '';
+    presentation = '';
   }
   const hasOther = items.indexOf(OTHER) >= 0;
   if (hasOther && !other) return json_({ ok: false, error: 'missing' });
@@ -121,6 +125,10 @@ function doPost(e) {
 
   try {
     const sheet = SpreadsheetApp.getActive().getSheetByName(RESPONSES_SHEET);
+    // Sheets made before the presentation question existed get the new heading.
+    if (sheet.getLastRow() > 0 && sheet.getRange(1, 8).getValue() === '') {
+      sheet.getRange(1, 8).setValue('Presentation').setFontWeight('bold');
+    }
     const rows = readResponses_();
 
     const current = counts_(rows);
@@ -136,9 +144,9 @@ function doPost(e) {
       if (String(r[1]).replace(/^'/, '').trim().toLowerCase() === key) existing = i;
     });
 
-    const record = [new Date(), name, coming, guests, items.join('; '), other, note];
+    const record = [new Date(), name, coming, guests, items.join('; '), other, note, presentation];
     if (existing >= 0) {
-      sheet.getRange(existing + 2, 1, 1, 7).setValues([record]);
+      sheet.getRange(existing + 2, 1, 1, 8).setValues([record]);
     } else {
       sheet.appendRow(record);
     }
